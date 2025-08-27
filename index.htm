@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Birthday Quest 🎉</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --bg: #1f1f2e;
+      --accent: #ff6ec7;
+      --light: #fefefe;
+      --panel: #2e2e4d;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--light);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .container {
+      text-align: center;
+      background: var(--panel);
+      padding: 30px;
+      border-radius: 20px;
+      border: 3px solid var(--accent);
+      max-width: 600px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 0 20px var(--accent);
+      position: relative;
+    }
+
+    h1, h2 { margin-bottom: 15px; }
+
+    .btn {
+      background: var(--accent);
+      border: none;
+      padding: 12px 24px;
+      margin: 10px;
+      border-radius: 10px;
+      color: white;
+      font-size: 1em;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .btn:hover { transform: scale(1.05); }
+
+    .hidden { display: none; }
+
+    .typing {
+      white-space: pre-wrap;
+      overflow: hidden;
+      border-right: 2px solid var(--accent);
+      font-family: monospace;
+      animation: typing 3s steps(40, end), blink 0.7s step-end infinite;
+    }
+
+    @keyframes typing { from { width: 0 } to { width: 100% } }
+    @keyframes blink { 0%,100% { border-color: transparent } 50% { border-color: var(--accent) } }
+
+    .quiz-box input, .qna-box textarea {
+      padding: 10px;
+      margin: 10px;
+      border-radius: 8px;
+      border: none;
+      width: 80%;
+      text-align: center;
+    }
+    .qna-box textarea { resize: none; height: 100px; }
+
+    #level3 img,
+    #slideshow img {
+      max-width: 90%;
+      max-height: 300px;
+      height: auto;
+      width: auto;
+      border-radius: 10px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 15px;
+    }
+
+    #countdown {
+      font-size: 1.5em;
+      margin: 20px 0;
+      color: var(--accent);
+      font-weight: bold;
+    }
+
+    .feedback {
+      margin-top: 10px;
+      color: var(--accent);
+      font-weight: bold;
+      transition: opacity 0.3s ease;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <audio id="bg-music" autoplay loop>
+    <source src="your-song.mp3" type="audio/mpeg">
+    Your browser does not support the audio element.
+  </audio>
+  <button class="btn" onclick="toggleMusic()">🔊 Play/Pause Music</button>
+
+  <h1>🎂 Birthday Quest Begins</h1>
+
+  <!-- LEVEL 1: QUIZ -->
+  <div id="level1">
+    <p>🎮 Level 1: Unlock your gift!<br> But before, play the music first✌️<br> What’s your contact name in my phone?</p>
+    <div class="quiz-box">
+      <input type="text" id="quizInput" placeholder="Type your answer...">
+      <button class="btn" onclick="checkAnswer()" type="button">Submit</button>
+    </div>
+    <p id="quizFeedback" class="feedback"></p>
+  </div>
+
+  <!-- LEVEL 2: LETTER -->
+  <div id="level2" class="hidden">
+    <h2>💌 Level 2: Love Letter</h2>
+    <p class="typing" id="loveLetter"></p>
+    <button class="btn" onclick="nextLevel(2)" type="button">Next Level</button>
+  </div>
+
+  <!-- LEVEL 3: MEMORY -->
+  <div id="level3" class="hidden">
+    <h2>📸 Level 3: Memory</h2>
+    <img src="our-photo1.jpg" alt="A special memory - Our first photo together">
+    <p>This was a beautiful day with you, it was the very first time we ever took a picture together, and you drove me back to the station, then it became a routine every Friday nights for the next couple of weeks💖</p>
+    <button class="btn" onclick="nextLevel(3)" type="button">Next Level</button>
+  </div>
+
+  <!-- LEVEL 4: Guess the Date -->
+  <div id="level4" class="hidden">
+    <h2>🗓️ Level 4: Guess the Date</h2>
+    <p>When did we first meet?</p>
+    <div class="quiz-box">
+      <input type="text" id="dateInput" placeholder="DD/MM/YYYY">
+      <button class="btn" onclick="checkDate()" type="button">Submit</button>
+    </div>
+    <p id="dateFeedback" class="feedback"></p>
+  </div>
+
+  <!-- LEVEL 5: Song -->
+  <div id="level5" class="hidden">
+    <h2>🎶 Level 5: Birthday Wish</h2>
+    <audio controls>
+      <source src="birthday-wish.mp3" type="audio/mpeg">
+    </audio>
+    <p>Wishing you a life full of joy and happiness ahead, my love💕 play the music again after listening hehe</p>
+    <button class="btn" onclick="nextLevel(5)" type="button">Next Level</button>
+  </div>
+
+  <!-- LEVEL 6: Free Q&A -->
+  <div id="level6" class="hidden">
+    <h2>💬 Level 6: Your Turn</h2>
+    <p>Write your answer: What’s your favorite memory with me?</p>
+    <div class="qna-box">
+      <textarea id="qnaInput" placeholder="Type here..."></textarea>
+      <button class="btn" onclick="showQna()" type="button">Submit</button>
+    </div>
+    <p id="qnaOutput"></p>
+  </div>
+
+  <!-- LEVEL 7: Why I Love You -->
+  <div id="level7" class="hidden">
+    <h2>💖 Level 7: 10 Reasons I Love You</h2>
+    <ul style="text-align:left; max-height:200px; overflow-y:auto;">
+      <li>You always make me feel safe, no matter what storm is outside.</li>
+      <li>You can turn even my worst days into laughter with just your smile.</li>
+      <li>You never get tired of listening—even to my longest, silliest stories.</li>
+      <li>You see every flaw in me, and still call me yours.</li>
+      <li>You believe in me, even when I doubt myself.</li>
+      <li>You bring out the best version of me, the one I didn’t know existed.</li>
+      <li>You’re both my loudest cheerleader and my softest comfort.</li>
+      <li>You make even ordinary days feel special.</li>
+      <li>You're always the first person I want to share everything with.</li>
+      <li>“Us” is my favorite word, and I want to keep writing it with you forever.</li>
+    </ul>
+    <button class="btn" onclick="nextLevel(7)" type="button">Next Level</button>
+  </div>
+
+  <!-- LEVEL 8: Slideshow -->
+  <div id="level8" class="hidden">
+    <h2>📷 Level 8: Our Memories</h2>
+    <div id="slideshow">
+      <img src="our-photo2.jpg" alt="Our first adventure">
+    </div>
+    <p id="caption">Our first ramen date 🍜</p>
+    <button class="btn" onclick="nextLevel(8)" type="button">Next Level</button>
+  </div>
+
+  <!-- LEVEL 9: Countdown -->
+  <div id="level9" class="hidden">
+    <h2>⏳ Level 9: Countdown Until We Meet</h2>
+    <div id="countdown"></div>
+    <button class="btn" onclick="nextLevel(9)" type="button">Next Level</button>
+  </div>
+
+  <!-- LEVEL 10: Final Surprise -->
+  <div id="level10" class="hidden">
+    <h2>🎉 Final Level: Happy Birthday!</h2>
+    <p>Happy Birthday, my love! 💕<br>
+    Here’s to forever with you.</p>
+    <button class="btn" onclick="startOver()" type="button">Start Over</button>
+  </div>
+</div>
+
+<!-- Confetti library -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+<!-- App Script (expose functions to window for inline handlers) -->
+<script>
+  'use strict';
+  // ====== CONFIG ======
+  const answer = "♡♡♡";            // Customize Level 1 answer
+  const dateAnswer = "22/01/2024";  // Customize Level 4 answer (DD/MM/YYYY)
+  const meetDate = new Date("2025-12-31T00:00:00"); // Meeting date
+
+  // ====== STATE ======
+  let slideIndex = 0;
+  let slideshowInterval = null;
+  let countdownInterval = null;
+
+  // ====== UTIL ======
+  function monthDiff(from, to) {
+    // Returns full calendar months between dates, not rounding up
+    let months = (to.getFullYear() - from.getFullYear()) * 12 + (to.getMonth() - from.getMonth());
+    const anchor = new Date(from);
+    anchor.setMonth(anchor.getMonth() + months);
+    if (anchor > to) months--; // Adjust if day-of-month hasn't been reached
+    return Math.max(0, months);
+  }
+
+  // ====== APP LOGIC ======
+  function toggleMusic() {
+    const music = document.getElementById("bg-music");
+    if (music.paused) {  
+     music.play();
+    } else {
+      music.pause();
+    }
+  }
+
+  function _checkAnswer() {
+    const input = document.getElementById("quizInput").value.trim().toLowerCase();
+    const feedback = document.getElementById("quizFeedback");
+    if (input === answer.toLowerCase()) {
+      feedback.textContent = "Correct! Unlocking your gift...";
+      setTimeout(() => {
+        document.getElementById("level1").classList.add("hidden");
+        document.getElementById("level2").classList.remove("hidden");
+        _typeLetter();
+      }, 800);
+    } else {
+      feedback.textContent = "Hmm... try again 😅";
+    }
+  }
+
+  function _typeLetter() {
+    const text = `From the moment we met, my life changed forever.\nYou light up my days in ways I never knew I needed, and you make my heart feel like home.\nI’m a little sad that I can’t be right next to you on your special day, but don’t worry… once we finally meet again, I’ll make it up to you with endless hugs, kisses, and of course lots of treats! 😘\nIt’s so funny that my birthday was just yesterday and now it’s your turn today. It feels like the universe planned it this way so we could always be side by side in everything. Even though we’re celebrating from a distance, I still feel so close to you.\nI know being in a long-distance relationship can be tough, especially on days like this, but I’m really glad we’ve stayed strong together. You are the most precious gift in my life, and I promise that one day we’ll celebrate your birthday (and mine) with no distance, no screens — just the two of us, fighting over cake and candles 😋🎂.\nI’m sorry I can’t give you much for now, but please know that my love, my prayers, and all my heart are always yours. One day, I’ll be able to give you everything I’ve been wanting to.\nI hope this new year of your life brings you even more happiness, success, good health, and… even more love for me (that’s a must). I love you so much, more than I could ever write in this letter.\nHappy birthday, love — today’s all about you, but honestly… every day feels like a celebration when I’m with you. 💖🎂`;
+    const el = document.getElementById("loveLetter");
+    el.textContent = ""; // reset if replayed
+    let i = 0;
+    const interval = setInterval(() => {
+      el.textContent += text[i] ?? "";
+      i++;
+      if (i >= text.length) clearInterval(interval);
+    }, 50);
+  }
+
+  function _checkDate() {
+    const input = document.getElementById("dateInput").value.trim();
+    const feedback = document.getElementById("dateFeedback");
+    if (input === dateAnswer) {
+      feedback.textContent = "Correct!";
+      setTimeout(() => _nextLevel(4), 800);
+    } else {
+      feedback.textContent = "Not quite, try again ❤️";
+    }
+  }
+
+  function _showQna() {
+    const val = document.getElementById("qnaInput").value;
+    document.getElementById("qnaOutput").textContent = `You wrote: "${val}" 💕`;
+    setTimeout(() => _nextLevel(6), 1200);
+  }
+
+  function _nextLevel(n) {
+    const curr = document.getElementById(`level${n}`);
+    const next = document.getElementById(`level${n+1}`);
+    if (curr) curr.classList.add("hidden");
+    if (next) next.classList.remove("hidden");
+
+    if (n === 7) _startSlideshow();   // entering Level 8
+    if (n === 8) _startCountdown();   // entering Level 9
+    if (n === 9) _triggerConfetti();  // entering Level 10
+  }
+
+  function _startSlideshow() {
+    clearInterval(slideshowInterval);
+    const photos = [
+      {src: "our-photo3.jpg", caption: "Our first I Love you's & Miss you's 😞"},
+      {src: "our-photo4.jpg", caption: "A date near my home 🏡❤️ — but it was also the first time I heard the news of you're getting married, such a mixed feelings "},
+      {src: "our-photo5.jpg", caption: "My favorite random picture of us😙💖"},
+      {src: "our-photo6.jpg", caption: "My favorite photo of you💕"},
+      {src: "our-photo7.jpg", caption: "Look at that attractive man of mine with pouty lips🥵"},
+      {src: "our-photo8.jpg", caption: "The day when our conversations starts😬"},
+      {src: "our-photo9.jpg", caption: "One of our daily activities: video calls📱🩷"},
+      {src: "our-photo10.jpg", caption: "Our last photo taken together on your last day of working here😢"}
+    ];
+    const imgEl = document.querySelector("#slideshow img");
+    const capEl = document.getElementById("caption");
+    slideIndex = 0;
+    slideshowInterval = setInterval(() => {
+      slideIndex = (slideIndex + 1) % photos.length;
+      if (imgEl) {
+        imgEl.src = photos[slideIndex].src;
+        imgEl.alt = photos[slideIndex].caption;
+      }
+      if (capEl) capEl.textContent = photos[slideIndex].caption;
+    }, 2000);
+  }
+
+  function _startCountdown() {
+    clearInterval(countdownInterval);
+    const countdownEl = document.getElementById("countdown");
+    const tick = () => {
+      const now = new Date();
+      if (now >= meetDate) {
+        clearInterval(countdownInterval);
+        if (countdownEl) countdownEl.textContent = "We’re together now! 💕";
+        return;
+      }
+      const months = monthDiff(now, meetDate);
+      if (countdownEl) countdownEl.textContent = `${months} month${months !== 1 ? 's' : ''} until I see you 💖`;
+    };
+    tick();
+    countdownInterval = setInterval(tick, 1000);
+  }
+
+  function _triggerConfetti() {
+    setTimeout(() => {
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#ff6ec7', '#ffffff'] });
+      }
+    }, 400);
+  }
+
+  function _startOver() { location.reload(); }
+
+  // ====== EXPOSE GLOBALS for inline onclick ======
+  window.checkAnswer = _checkAnswer;
+  window.typeLetter = _typeLetter;
+  window.checkDate = _checkDate;
+  window.showQna = _showQna;
+  window.nextLevel = _nextLevel;
+  window.startSlideshow = _startSlideshow;
+  window.startCountdown = _startCountdown;
+  window.triggerConfetti = _triggerConfetti;
+  window.startOver = _startOver;
+
+  // ====== DEV DIAGNOSTIC TESTS ======
+  document.addEventListener('DOMContentLoaded', () => {
+    try {
+      console.group('Birthday Quest — Diagnostics');
+      console.assert(typeof window.checkAnswer === 'function', 'checkAnswer should be defined');
+      console.assert(typeof window.nextLevel === 'function', 'nextLevel should be defined');
+      // monthDiff test cases (calendar logic)
+      console.assert(monthDiff(new Date('2025-08-01'), new Date('2025-09-01')) === 1, 'monthDiff 1');
+      console.assert(monthDiff(new Date('2025-08-25'), new Date('2025-09-10')) === 0, 'monthDiff 0 before same day');
+      console.assert(monthDiff(new Date('2025-08-25'), new Date('2025-12-24')) === 3, 'monthDiff 3 (day not reached)');
+      console.groupEnd();
+    } catch (e) {
+      console.error('Diagnostics failed:', e);
+    }
+  });
+</script>
+
+</body>
+</html>
